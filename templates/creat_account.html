@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <title>Document</title>
+</head>
+<body>
+    <button onclick="back_to_home()">exit</button>
+    <form action="/creat_account_back" class="sing_in_form" method="post">
+        <input type="text" name="username_c" placeholder="Username">
+        <input type="text" name="password_c" placeholder="password">
+        <button type="submit" id="sing_in" class="sing_in">creat account</button>
+        {% if mas %}
+            <div>{{mas}}</div>
+        {% endif %}
+    </form>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

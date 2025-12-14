@@ -1,0 +1,102 @@
+
+body{
+    overflow-x: hidden; 
+}
+
+.new_item{
+    width: 75px;
+    height: 30px;
+    text-align: center;
+    background-color: blue;
+    border: 2px solid black
+}.new_item:hover{
+    scale: 0.9;
+}
+
+.sing_in_ui{
+    position: relative;
+    transform: translateX(-50%);
+    left: 95%;
+    width: 75px;
+    height: 30px;
+    text-align: center;
+    background-color: green;
+    border: 2px solid black
+}.sing_in_ui:hover{
+    scale: 0.9;
+}
+
+.sing_in_form{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 200px;
+    margin: auto;
+    margin-top: 100px;
+}
+
+.sing_in_form{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 200px;
+    margin: auto;
+    margin-top: 100px;
+}
+
+.creat_account_butform{
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.usersname_v{
+    position: absolute;
+    transform: translateX(-50%);
+    left: 88%;
+    top: 2%;
+    font-size: large;
+    font-weight: bolder;
+}
+
+.pname{
+    position: absolute;
+    transform: translateX(-50%);
+    left: 50%;
+    top: 10%;
+    border: 2px black solid;
+    width: 8%;
+}
+
+.item{
+    border: 2px black solid;
+    width: 23%;
+    height: 30vw;
+    float: left;
+    margin-left: 15px;
+    margin-top: 15px;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.itemimg{
+    position: relative;
+    width: 13vw;
+    height: 13vw;
+    transform: translateX(-80%);
+    left: 50%;
+}
+
+.username_item{
+    position: relative;
+    left: 8%;
+    float: left;
+}
+
+#user_I{
+    width: 80%;
+    height: 80%;
+}

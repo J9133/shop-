@@ -1,0 +1,71 @@
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+        <title>Document</title>
+    </head>
+    <body>
+        <div class="usersname_v" onclick="account()">{{username}}</div>
+        <form action="/sing_in" method="post">
+            <button type="submit" class="sing_in_ui">sing in</button>
+        </form>
+        <div class="list" id="list">
+            
+        </div>
+        <script>
+            let items = {{ items | tojson }};
+            let items_num = {{ items_num }};
+            const list = document.getElementById("list");
+            for (let i = 0; i < items_num; i++) {
+                let itemData = items[i] || {};
+                let item = document.createElement("div");
+                item.className = "item";
+                item.id = "item" + i;
+                let username_item = document.createElement("h3");
+                username_item.className = "username_item";
+                username_item.innerHTML = itemData.user || 'None';
+                username_item.onclick = () => {
+                    to_ac(itemData.user);
+                };
+                let img = document.createElement("img");
+                img.className = "itemimg";
+                img.alt = "img" + i;
+                img.src = "data:image/jpeg;base64," + (itemData.img || '');
+                let name = document.createElement("h2");
+                name.className = "name_items";
+                name.innerHTML = itemData.name || 'None';
+                let number = document.createElement("h4");
+                number.className = "des_items";
+                number.innerHTML = itemData.number || '';
+                let price = document.createElement("h3");
+                price.className = "price";
+                price.innerHTML = itemData.price || '';
+                price.innerHTML += ' $'
+                let des = document.createElement("h4");
+                des.className = "des_items";
+                des.innerHTML = itemData.description || '';
+                item.appendChild(username_item);
+                item.appendChild(img);
+                item.appendChild(name);
+                item.appendChild(number);
+                item.appendChild(price);
+                item.appendChild(des);
+                list.appendChild(item);
+            }
+            function to_ac(user){
+                fetch("/profile", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        user: user
+                    })})
+                .then(() => {
+                        window.location.href = "/profile"
+                    })
+            }
+        </script>
+        <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    </body>
+    </html>

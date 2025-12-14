@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <title>Document</title>
+</head>
+<body>
+    <button onclick="back_to_home()">exit</button>
+    <form action="/new_item" method="post" enctype="multipart/form-data">
+        <input type="text" name="name" id="name" placeholder="name">
+        <input type="number" name="price" id="price" placeholder="price">$ 
+        <input type="text" name="description" id="description" placeholder="description">
+        <input name="file" id="file" type="file">
+        <input type="number" name="number" id="number" placeholder="your number">
+        <button class="new_item" id="new_item">new item</button>
+    </form>
+    <div class="ac_border" id="co_border">
+        <div class="pname" id="pname">
+            <form action="/rename" method="post">
+                <input type="text" name="user_I" id="user_I">
+                <button id="binI" type="button" onclick="rename_mod()">rename</button>
+            </form>
+            <h1 class="user_v">{{username}}</h1>
+        </div>
+        <div class="vi_ac" id="vi_ac">
+            {% if des %}
+                <h3 id="vi_des">{{ des }}</h3>
+            {% else %}
+                <h3 id="vi_des">not description</h3>
+            {% endif %}
+            {% if num %}
+                <h3 id="vi_num">{{ num }}</h3>
+            {% else %}
+                <h3 id="vi_num">not number</h3>
+            {% endif %}
+        </div>
+        <form action="/update_account" method="post" class="update_acount_form">
+            <input type="text" name="aco_des" id="aco_des" placeholder="description">
+            <input type="number" name="aco_num" id="aco_num" placeholder="number">
+            <button type="submit">update</button>
+        </form>
+        <button class="edit_but" onclick="edit_mod()">edit</button>
+    </div>
+    <button onclick="sing_out()" style="color:red">sing out</button>
+    <div class="list" id="list"></div>
+    <script>
+        let items = {{ items | tojson }};
+        let user = "{{ username }}";
+        let items_arr = {{ items_arr | tojson }};
+        const list = document.getElementById("list");
+        for (let i in items_arr) {
+            let itemData = items[i] || {};
+            if (!itemData || itemData.user != user) continue;
+            let bdel = document.createElement("button");
+            bdel.className = "bdel";
+            bdel.innerHTML = 'del';
+            bdel.onclick = () => del(i)
+            let item = document.createElement("div");
+            item.className = "item";
+            item.id = "item" + i;
+            let img = document.createElement("img");
+            img.className = "itemimg";
+            img.alt = "img" + i;
+            img.src = "data:image/jpeg;base64," + (itemData.img || '');
+            let name = document.createElement("h2");
+            name.className = "name_items";
+            name.innerHTML = itemData.name || 'None';
+            let number = document.createElement("h4");
+            number.className = "des_items";
+            number.innerHTML = itemData.number || '';
+            let price = document.createElement("h3");
+            price.className = "price";
+            price.innerHTML = (itemData.price || '') + ' $';
+            let des = document.createElement("h4");
+            des.className = "des_items";
+            des.innerHTML = itemData.description || '';
+            item.appendChild(bdel);
+            item.appendChild(img);
+            item.appendChild(name);
+            item.appendChild(number);
+            item.appendChild(price);
+            item.appendChild(des);
+            list.appendChild(item);
+        }
+        v = 0
+        v2 = 0
+        document.getElementsByClassName("update_acount_form")[0].style.display = 'none'
+        document.getElementById("vi_ac").style.display = 'block'
+        function edit_mod(){
+            if (v == 0){
+                document.getElementsByClassName("update_acount_form")[0].style.display = 'block'
+                document.getElementById("vi_ac").style.display = 'none'
+                v = 1
+            }else if (v == 1){
+                document.getElementsByClassName("update_acount_form")[0].style.display = 'none'
+                document.getElementById("vi_ac").style.display = 'block'
+                v = 0
+            }
+        }
+        function rename_mod(){
+            if (v2 == 0){
+                document.getElementsByClassName("user_v")[0].style.display = 'block'
+                document.getElementById("user_I").style.display = 'none'
+                document.getElementById("binI").type = 'submit'
+                v2 = 1
+            }else if (v2 == 1){
+                document.getElementsByClassName("user_v")[0].style.display = 'none'
+                document.getElementById("user_I").style.display = 'block'
+                document.getElementById("binI").type = 'button'
+                document.getElementById("user_I").value = document.getElementsByClassName("user_v")[0].innerHTML
+                v2 = 0
+            }
+        }rename_mod()
+        function sing_out(){
+            fetch("/sing_out", {method: "POST"})
+                .then(() => {
+                    window.location.href = "/sing_out"
+            })
+        }
+    </script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
