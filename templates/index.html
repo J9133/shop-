@@ -1,4 +1,4 @@
-    <!DOCTYPE html>
+<!DOCTYPE html>
     <html lang="en">
     <head>
         <meta charset="UTF-8">
@@ -16,10 +16,10 @@
         </div>
         <script>
             let items = {{ items | tojson }};
-            let items_num = {{ items_num }};
             const list = document.getElementById("list");
-            for (let i = 0; i < items_num; i++) {
+            for (let i in items) {
                 let itemData = items[i] || {};
+                if (!itemData || !itemData.name) continue;
                 let item = document.createElement("div");
                 item.className = "item";
                 item.id = "item" + i;

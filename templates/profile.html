@@ -7,6 +7,7 @@
     <title>Document</title>
 </head>
 <body>
+    <button onclick="back_to_home()">exit</button>
     <h1>{{user}}</h1>
     <h2>{{ num }}</h2>
     <h3>{{ des }}</h3>
@@ -14,7 +15,7 @@
     <script>
         let items={{ items | tojson }};
         let items_arr={{ items_arr | tojson }};
-        let user="{{ username }}";
+        let user="{{ user }}";
         const list=document.getElementById("list");
         for(let i in items_arr){
             let itemData=items[i]||{};
@@ -46,5 +47,6 @@
             list.appendChild(item);
         }
     </script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 </body>
 </html>

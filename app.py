@@ -15,10 +15,9 @@ database_url = "https://test-shop-project-7aed1-default-rtdb.firebaseio.com/"
 @app.route('/home', methods=['GET','POST'])
 def home():
     items = read(database_url, token, '/items')
-    items_num = read(database_url, token, '/')
-    items_num = items_num["items_num"]["value"]
     if items == None:
         items = {}
+    items_num = len(items)
     if sing_in_bool == True:
         return render_template('index.html', items_num=items_num, items = items, username=singin_data["username"])
     return render_template('index.html', items_num=items_num, items = items, username="not sing in")
@@ -54,9 +53,8 @@ def new_item():
     items = read(database_url, token, '/items')
     if items == None:
         items = {}
-    items_num = read(database_url, token, '/')
-    items_num = int(items_num["items_num"]["value"])
-    return redirect(url_for('home', items_num = items_num, items = items))
+    items_num = len(items)
+    return redirect(url_for('home'))
 
 @app.route('/sing_in', methods=['GET','POST'])
 def sing_in():
@@ -92,7 +90,9 @@ def creat_account():
 @app.route('/update_account', methods=['GET','POST'])
 def update_account():
     items = read(database_url, token, '/items')
-    items_num = read(database_url, token, '/items_num')["value"]
+    if items == None:
+        items = {}
+    items_num = len(items)
     des = request.form.get("aco_des")
     num = request.form.get("aco_num")
     user = singin_data["username"]
@@ -128,10 +128,19 @@ def account():
         username = singin_data['username']
         data = read(database_url, token, f'/users/{username}')
         items = read(database_url, token, '/items')
-        items_num = read(database_url, token, '/items_num')["value"]
-        des = data.get('des')
-        num = data.get('num')
-        return render_template('account.html', des=des, num=num, username=username, items=items, items_num=items_num)
+        if items == None:
+            items = {}
+        items_num = len(items)
+        des = ''
+        num = 0
+        items_arr = []
+        try:des = data.get('des')
+        except:pass
+        try:num = data.get('num')
+        except:pass
+        try:items_arr = data.get('items_arr')
+        except:pass
+        return render_template('account.html', des=des, num=num, username=username, items=items, items_num=items_num, items_arr=items_arr)
     else:
         return redirect(url_for('sing_in'))
 
@@ -142,10 +151,13 @@ def profile_post():
         return jsonify(error="no json"), 400
     session['profile_user'] = data['user']
     return jsonify(success=True)
+
 @app.route('/profile', methods=['GET'])
 def profile():
     user = session.get('profile_user')
     items = read(database_url, token, '/items')
+    if items == None:
+        items = {}
     num = ''
     des = ''
     data = read(database_url, token, '/users')
@@ -164,7 +176,9 @@ def profile():
 def rename():
     global singin_data
     items = read(database_url, token, '/items')
-    items_num = read(database_url, token, '/items_num')["value"]
+    if items == None:
+        items = {}
+    items_num = len(items)
     if request.method == 'GET':
         return redirect(url_for('account'))
     data = read(database_url, token, f'/users/{singin_data["username"]}')
@@ -200,36 +214,67 @@ def sing_out():
     singin_data = {}
     sing_in_bool = False
     items = read(database_url, token, '/items')
-    items_num = read(database_url, token, '/')
-    items_num = items_num["items_num"]["value"]
     if items == None:
         items = {}
-    return redirect(url_for('home', items_num=items_num, items = items, username="not sing in"))
+    items_num = len(items)
+    return redirect(url_for('home'))
 
 @app.route('/item_del', methods=['GET','POST'])
 def item_del():
     req = request.get_json()
     id = req.get('id')
-    user_data = read(database_url, token, f'/users/{singin_data["username"]}/')
+    user = singin_data["username"]
+    user_data = read(database_url, token, f'/users/{user}/')
     items_arr = {}
-    items = read(database_url, token, '/items')
+    all_items = read(database_url, token, '/items')
+    
+    if all_items is None:
+        all_items = {}
+    
     try:
         items_arr = user_data['items_arr']
-        items_arr = {str(i): i for i in items_arr}
-    except:pass
-    if id and items_arr:
-        try:
-            dele(database_url, token, f'/users/{singin_data["username"]}/items_arr/{id}')
-        except:pass
-        try:
-            new_num = read(database_url, token, f'/items_num/')["value"] - 1
-            update(database_url, token, f'/items_num/', new_num)
-        except:pass
-        try:
-            dele(database_url, token, f'/items/{id}')
+        if isinstance(items_arr, list):
+            items_arr = {str(i): i for i in items_arr}
+    except:
+        pass
+    
+    if id and id in items_arr:
+        dele(database_url, token, f'/users/{user}/items_arr/{id}')
+        dele(database_url, token, f'/items/{id}')
+        
+        new_items = {}
+        new_id = 0
+        
+        for old_id in sorted([int(k) for k in all_items.keys()]):
+            old_id_str = str(old_id)
+            if old_id_str == id:
+                continue
             
-        except:pass
-    return redirect(url_for('account'))
+            item_data = all_items[old_id_str]
+            item_owner = item_data.get('user')
+            
+            new_items[str(new_id)] = item_data
+            
+            if item_owner:
+                owner_data = read(database_url, token, f'/users/{item_owner}')
+                if owner_data and 'items_arr' in owner_data:
+                    owner_items = owner_data['items_arr']
+                    if isinstance(owner_items, list):
+                        owner_items = {str(i): i for i in owner_items}
+                    
+                    if old_id_str in owner_items:
+                        del owner_items[old_id_str]
+                        owner_items[str(new_id)] = str(new_id)
+                        update(database_url, token, f'/users/{item_owner}/items_arr', owner_items)
+            
+            new_id += 1
+        
+        dele(database_url, token, '/items')
+        if new_items:
+            creat(database_url, token, '/items', new_items)
+        creat(database_url, token, '/items_num', {"value": new_id})
+    
+    return jsonify(success=True)
 
 if __name__ == '__main__':
     app.run(debug=True, port=5000)

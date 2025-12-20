@@ -56,6 +56,7 @@
             let bdel = document.createElement("button");
             bdel.className = "bdel";
             bdel.innerHTML = 'del';
+            bdel.className = 'username_item'
             bdel.onclick = () => del(i)
             let item = document.createElement("div");
             item.className = "item";
@@ -112,12 +113,22 @@
                 document.getElementById("user_I").value = document.getElementsByClassName("user_v")[0].innerHTML
                 v2 = 0
             }
-        }rename_mod()
+        }
+        rename_mod()
         function sing_out(){
             fetch("/sing_out", {method: "POST"})
                 .then(() => {
                     window.location.href = "/sing_out"
             })
+        }
+        function del(id){
+            fetch("/item_del", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id: id })
+            }).then(() => {
+                location.reload();
+            });
         }
     </script>
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
